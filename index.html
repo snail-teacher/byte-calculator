@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>학교생활기록부 바이트 계산기</title>
+
+<style>
+* { box-sizing: border-box; }
+body {
+    font-family: 'Malgun Gothic', sans-serif;
+    background: #f1f5f9;
+    padding: 25px;
+    color: #1e293b;
+}
+.container {
+    max-width: 850px;
+    margin: 40px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 5px 25px #00000010;
+}
+h1 {
+    text-align: center;
+    font-size: 25px;
+}
+.subtitle {
+    text-align: center;
+    color: #64748b;
+    margin-bottom: 30px;
+}
+textarea {
+    width: 100%;
+    height: 300px;
+    padding: 18px;
+    font-size: 16px;
+    line-height: 1.8;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    resize: vertical;
+}
+select, button {
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-size: 15px;
+    margin: 5px 0;
+}
+select {
+    border: 1px solid #cbd5e1;
+}
+button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+.reset {
+    background: #64748b;
+}
+.result {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 20px 0;
+}
+.result div {
+    flex: 1;
+    background: #f8fafc;
+    padding: 15px;
+    border-radius: 10px;
+    text-align: center;
+}
+.number {
+    display: block;
+    font-size: 28px;
+    font-weight: bold;
+    margin-top: 8px;
+}
+progress {
+    width: 100%;
+    height: 15px;
+    accent-color: #2563eb;
+}
+footer {
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+    margin-top: 25px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>학교생활기록부 바이트 계산기</h1>
+<p class="subtitle">NEIS BYTE CALCULATOR</p>
+
+<label for="limit">목표 바이트 설정</label>
+<select id="limit" onchange="calculate()">
+    <option value="500">500 Byte</option>
+    <option value="700">700 Byte</option>
+    <option value="800">800 Byte</option>
+    <option value="1000">1000 Byte</option>
+    <option value="1500" selected>1500 Byte</option>
+    <option value="2100">2100 Byte</option>
+</select>
+
+<textarea id="content"
+placeholder="학교생활기록부 내용을 입력하세요."
+oninput="calculate()"></textarea>
+
+<div class="result">
+    <div>
+        글자 수
+        <span class="number" id="chars">0</span>
+    </div>
+    <div>
+        현재 바이트
+        <span class="number" id="bytes">0</span>
+    </div>
+    <div>
+        <span id="remainLabel">남은 바이트</span>
+        <span class="number" id="remain">1500</span>
+    </div>
+</div>
+
+<progress id="progress" value="0" max="1500"></progress>
+
+<p id="status"></p>
+
+<button onclick="copyText()">내용 복사</button>
+<button class="reset" onclick="resetText()">초기화</button>
+
+<footer>
+한글 3B · 영문 및 숫자 1B · 줄바꿈 2B
+<br>
+입력 내용은 서버에 저장되지 않습니다.
+</footer>
+
+</div>
+
+<script>
+function calculate() {
+    const text = document.getElementById("content").value;
+    const limit = Number(document.getElementById("limit").value);
+
+    const bytes = new TextEncoder().encode(
+        text.replace(/\r\n|\r|\n/g, "\r\n")
+    ).length;
+
+    const remain = limit - bytes;
+
+    document.getElementById("chars").textContent =
+        Array.from(text).length.toLocaleString();
+
+    document.getElementById("bytes").textContent =
+        bytes.toLocaleString();
+
+    document.getElementById("remain").textContent =
+        Math.abs(remain).toLocaleString();
+
+    document.getElementById("remainLabel").textContent =
+        remain < 0 ? "초과 바이트" : "남은 바이트";
+
+    document.getElementById("remain").style.color =
+        remain < 0 ? "#dc2626" : "#2563eb";
+
+    document.getElementById("progress").max = limit;
+    document.getElementById("progress").value =
+        Math.min(bytes, limit);
+
+    document.getElementById("status").textContent =
+        remain < 0
+        ? "목표 바이트를 초과했습니다."
+        : "사용량: " + (bytes / limit * 100).toFixed(1) + "%";
+}
+
+async function copyText() {
+    try {
+        await navigator.clipboard.writeText(
+            document.getElementById("content").value
+        );
+        alert("내용이 복사되었습니다.");
+    } catch {
+        alert("복사하지 못했습니다. 직접 복사해 주세요.");
+    }
+}
+
+function resetText() {
+    document.getElementById("content").value = "";
+    calculate();
+}
+
+calculate();
+</script>
+
+</body>
+</html>
